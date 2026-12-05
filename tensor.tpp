@@ -12,7 +12,6 @@
 #include <utility>
 #include <vector>
 
-#include "common.hpp"
 #include "tensor.hpp"
 
 template <class TyElem>
