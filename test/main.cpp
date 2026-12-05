@@ -24,7 +24,7 @@ Tensor<T> make_tensor(vector<size_t> shape, vector<T> const &vals) {
 template <class T>
 void expect_tensor(Tensor<T> const &t, vector<size_t> const &expected_shape,
                    vector<T> const &expected_vals) {
-  assert(t.shape() == expected_shape);
+  assert(t.get_shape() == expected_shape);
   assert(t.volume_logical() == expected_vals.size());
   for (size_t i = 0; i < expected_vals.size(); ++i) {
     assert(t.index_linear(i) == expected_vals[i]);

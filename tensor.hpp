@@ -53,7 +53,7 @@ public:
 
   // convert relative linear logical index to linear offset of backing data
   static std::vector<std::size_t>
-  linear_to_indexed(std::vector<std::size_t> const &shape, std::size_t idx);
+  linear_to_indexed(std::vector<std::size_t> const &dims, std::size_t idx);
 
   // compute linear offset of the backing data from relative logical linear
   // index
@@ -63,24 +63,24 @@ public:
   std::size_t indexed_to_offset(std::span<const std::size_t> idx) const;
 
   // physical linear offset of the backing data
-  std::size_t offset() const { return offset_; }
+  std::size_t get_offset() const { return offset; }
 
-  std::vector<std::size_t> const &stride() const { return stride_; }
-  std::vector<std::size_t> const &shape() const { return shape_; }
+  std::vector<std::size_t> const &get_stride() const { return stride; }
+  std::vector<std::size_t> const &get_shape() const { return shape; }
 
   // todo: remove this
   std::uint64_t use_count() const {
-    return static_cast<std::uint64_t>(tensor_data_.use_count());
+    return static_cast<std::uint64_t>(tensor_data.use_count());
   }
 
 private:
-  Tensor(std::shared_ptr<TensorData<TyElem>> tensor_data, std::size_t offset,
-         std::vector<std::size_t> stride, std::vector<std::size_t> shape);
+  Tensor(std::shared_ptr<TensorData<TyElem>> data, std::size_t off,
+         std::vector<std::size_t> strides, std::vector<std::size_t> dims);
 
-  std::shared_ptr<TensorData<TyElem>> tensor_data_;
-  std::size_t offset_ = 0;
-  std::vector<std::size_t> stride_;
-  std::vector<std::size_t> shape_;
+  std::shared_ptr<TensorData<TyElem>> tensor_data;
+  std::size_t offset = 0;
+  std::vector<std::size_t> stride;
+  std::vector<std::size_t> shape;
 };
 
 #include "tensor.tpp"
