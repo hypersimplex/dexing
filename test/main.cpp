@@ -108,6 +108,7 @@ void test_types_and_edge_shapes() {
   Array<int64_t> empty = non_empty.view(
       {{Start{3}, End{3}, Step{1}}, {Start{1}, End{4}, Step{1}}});
   expect_array<int64_t>(empty, {0, 3}, {});
+  assert(empty.volume_physical() == 0);
 
   Array<int64_t> moved = std::move(non_empty);
   assert(non_empty.use_count() == 0);

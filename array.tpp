@@ -23,7 +23,7 @@ Array<TyElem>::Array(std::vector<std::size_t> dims, TyElem const &val) {
   std::size_t vol = std::ranges::contains(dims, std::size_t{0}) ? 0 : 1;
   if (vol != 0) {
     for (std::size_t dim : dims) {
-      vol *= dim;
+      vol = checked_mul(vol, dim);
     }
   }
 
@@ -38,7 +38,7 @@ Array<TyElem>::Array(std::vector<std::size_t> dims, TyElem const &val) {
     if (dim_idx + 1 == dims.size()) {
       stride.push_back(1);
     } else {
-      std::size_t s = stride.back() * dims[dim_idx + 1];
+      std::size_t s = checked_mul(stride.back(), dims[dim_idx + 1]);
       stride.push_back(s);
     }
   }
@@ -61,7 +61,7 @@ Array<TyElem>::Array(Array const &other) {
     if (dim_idx + 1 == shape.size()) {
       stride.push_back(1);
     } else {
-      std::size_t s = stride.back() * shape[dim_idx + 1];
+      std::size_t s = checked_mul(stride.back(), shape[dim_idx + 1]);
       stride.push_back(s);
     }
   }
@@ -70,7 +70,7 @@ Array<TyElem>::Array(Array const &other) {
   std::size_t vol = std::ranges::contains(shape, std::size_t{0}) ? 0 : 1;
   if (vol != 0) {
     for (std::size_t dim : shape) {
-      vol *= dim;
+      vol = checked_mul(vol, dim);
     }
   }
 
@@ -134,7 +134,7 @@ std::size_t Array<TyElem>::volume_logical() const {
   assert(array_data != nullptr);
   std::size_t vol = 1;
   for (std::size_t dim : shape) {
-    vol *= dim;
+    vol = checked_mul(vol, dim);
   }
   return vol;
 }
@@ -153,7 +153,7 @@ std::size_t Array<TyElem>::volume_physical() const {
     // stride of 0 means broadcast is in effect
     // which means indexing on this dimension does not advance
     // the actual backing index
-    vol = vol * (stride[dim_idx] == 0 ? 1 : shape[dim_idx]);
+    vol = checked_mul(vol, stride[dim_idx] == 0 ? 1 : shape[dim_idx]);
   }
   return vol;
 }

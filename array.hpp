@@ -6,12 +6,25 @@
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <memory>
 #include <span>
 #include <tuple>
 #include <vector>
 
 namespace dexing {
+
+inline std::size_t checked_mul(std::size_t a, std::size_t b) {
+  if (b != 0) {
+    assert(a <= std::numeric_limits<std::size_t>::max() / b);
+  }
+  return a * b;
+}
+
+inline std::size_t checked_add(std::size_t a, std::size_t b) {
+  assert(a <= std::numeric_limits<std::size_t>::max() - b);
+  return a + b;
+}
 
 struct Start {
   std::size_t val;
@@ -63,11 +76,12 @@ inline ViewLayout compute_view_layout(
     if (num_elem == 0) {
       is_empty = true;
     } else {
-      view_offset += src_stride[i] * start.val;
+      view_offset =
+          checked_add(view_offset, checked_mul(src_stride[i], start.val));
     }
 
     view_shape[i] = num_elem;
-    view_stride[i] = src_stride[i] * s;
+    view_stride[i] = checked_mul(src_stride[i], s);
   }
 
   if (is_empty) {
