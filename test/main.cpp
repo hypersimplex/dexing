@@ -74,6 +74,23 @@ void test_shared_storage() {
   expect_tensor<int64_t>(sub, {2, 2}, {2, 3, 50, 6});
 }
 
+template <class T>
+concept CanInstantiateTensor = requires { typename Tensor<T>; };
+
+template <class T>
+concept CanInstantiateTensorData = requires { typename TensorData<T>; };
+
+struct NonDefaultConstructible {
+  int val;
+  explicit NonDefaultConstructible(int v) : val(v) {}
+  NonDefaultConstructible() = delete;
+};
+
+static_assert(CanInstantiateTensor<int64_t>);
+static_assert(CanInstantiateTensor<string>);
+static_assert(!CanInstantiateTensor<NonDefaultConstructible>);
+static_assert(!CanInstantiateTensorData<NonDefaultConstructible>);
+
 void test_types_and_edge_shapes() {
   Tensor<string> ts({2, 2}, "a");
   Tensor<string> col =

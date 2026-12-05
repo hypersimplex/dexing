@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cassert>
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -15,6 +16,7 @@
 #include "tensor.hpp"
 
 template <class TyElem>
+  requires std::default_initializable<TyElem>
 Tensor<TyElem>::Tensor(std::vector<std::size_t> dims, TyElem const &val) {
   std::size_t vol = std::ranges::contains(dims, std::size_t{0}) ? 0 : 1;
   if (vol != 0) {
@@ -43,7 +45,9 @@ Tensor<TyElem>::Tensor(std::vector<std::size_t> dims, TyElem const &val) {
   shape = std::move(dims);
 }
 
-template <class TyElem> Tensor<TyElem>::Tensor(Tensor const &other) {
+template <class TyElem>
+  requires std::default_initializable<TyElem>
+Tensor<TyElem>::Tensor(Tensor const &other) {
   offset = 0;
 
   shape = other.shape;
@@ -78,12 +82,14 @@ template <class TyElem> Tensor<TyElem>::Tensor(Tensor const &other) {
 }
 
 template <class TyElem>
+  requires std::default_initializable<TyElem>
 Tensor<TyElem> &Tensor<TyElem>::operator=(Tensor const &other) {
   *this = Tensor(other);
   return *this;
 }
 
 template <class TyElem>
+  requires std::default_initializable<TyElem>
 Tensor<TyElem>::Tensor(std::shared_ptr<TensorData<TyElem>> data,
                        std::size_t off, std::vector<std::size_t> strides,
                        std::vector<std::size_t> dims)
@@ -91,25 +97,32 @@ Tensor<TyElem>::Tensor(std::shared_ptr<TensorData<TyElem>> data,
       shape(std::move(dims)) {}
 
 template <class TyElem>
+  requires std::default_initializable<TyElem>
 TyElem &Tensor<TyElem>::index(std::span<const std::size_t> idx) {
   return tensor_data->data[indexed_to_offset(idx)];
 }
 
 template <class TyElem>
+  requires std::default_initializable<TyElem>
 TyElem const &Tensor<TyElem>::index(std::span<const std::size_t> idx) const {
   return tensor_data->data[indexed_to_offset(idx)];
 }
 
-template <class TyElem> TyElem &Tensor<TyElem>::index_linear(std::size_t idx) {
+template <class TyElem>
+  requires std::default_initializable<TyElem>
+TyElem &Tensor<TyElem>::index_linear(std::size_t idx) {
   return tensor_data->data[linear_to_offset(idx)];
 }
 
 template <class TyElem>
+  requires std::default_initializable<TyElem>
 TyElem const &Tensor<TyElem>::index_linear(std::size_t idx) const {
   return tensor_data->data[linear_to_offset(idx)];
 }
 
-template <class TyElem> std::size_t Tensor<TyElem>::volume_logical() const {
+template <class TyElem>
+  requires std::default_initializable<TyElem>
+std::size_t Tensor<TyElem>::volume_logical() const {
   std::size_t vol = 1;
   for (std::size_t dim : shape) {
     vol *= dim;
@@ -117,7 +130,9 @@ template <class TyElem> std::size_t Tensor<TyElem>::volume_logical() const {
   return vol;
 }
 
-template <class TyElem> std::size_t Tensor<TyElem>::volume_physical() const {
+template <class TyElem>
+  requires std::default_initializable<TyElem>
+std::size_t Tensor<TyElem>::volume_physical() const {
   std::size_t vol = 1;
   for (std::int64_t i = static_cast<std::int64_t>(stride.size()) - 1; i >= 0;
        --i) {
@@ -136,6 +151,7 @@ template <class TyElem> std::size_t Tensor<TyElem>::volume_physical() const {
 // take a view of the current tensor
 // using the open half interval, [start, end), and step
 template <class TyElem>
+  requires std::default_initializable<TyElem>
 Tensor<TyElem> Tensor<TyElem>::view(
     std::vector<std::tuple<Start, End, Step>> const &view_range) const {
   ViewLayout layout = compute_view_layout(offset, stride, shape, view_range);
@@ -145,11 +161,14 @@ Tensor<TyElem> Tensor<TyElem>::view(
 
 // take a view of the current tensor
 // using the open half interval, [start, end), and step
-template <class TyElem> Tensor<TyElem> Tensor<TyElem>::view() const {
+template <class TyElem>
+  requires std::default_initializable<TyElem>
+Tensor<TyElem> Tensor<TyElem>::view() const {
   return Tensor<TyElem>(tensor_data, offset, stride, shape);
 }
 
 template <class TyElem>
+  requires std::default_initializable<TyElem>
 std::vector<std::size_t>
 Tensor<TyElem>::linear_to_indexed(std::vector<std::size_t> const &dims,
                                   std::size_t idx) {
@@ -166,6 +185,7 @@ Tensor<TyElem>::linear_to_indexed(std::vector<std::size_t> const &dims,
 }
 
 template <class TyElem>
+  requires std::default_initializable<TyElem>
 std::size_t Tensor<TyElem>::linear_to_offset(std::size_t idx) const {
 
   // algo:
@@ -187,6 +207,7 @@ std::size_t Tensor<TyElem>::linear_to_offset(std::size_t idx) const {
 }
 
 template <class TyElem>
+  requires std::default_initializable<TyElem>
 std::size_t
 Tensor<TyElem>::indexed_to_offset(std::span<const std::size_t> idx) const {
   // algo:

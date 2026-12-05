@@ -2,6 +2,7 @@
 //! todo: Copy-on-Write support
 #pragma once
 
+#include <concepts>
 #include <cstddef>
 #include <cstdint>
 #include <memory>
@@ -77,11 +78,15 @@ inline ViewLayout compute_view_layout(
   };
 }
 
-template <class TyElem> struct TensorData {
+template <class TyElem>
+  requires std::default_initializable<TyElem>
+struct TensorData {
   std::vector<TyElem> data;
 };
 
-template <class TyElem> class Tensor {
+template <class TyElem>
+  requires std::default_initializable<TyElem>
+class Tensor {
 public:
   Tensor(std::vector<std::size_t> dims, TyElem const &val);
 
