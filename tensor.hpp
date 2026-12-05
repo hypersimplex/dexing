@@ -1,4 +1,5 @@
-//! tensor with COW support
+//! tensor and indexing capability
+//! todo: Copy-on-Write support
 #pragma once
 
 #include <cstddef>
@@ -25,6 +26,9 @@ public:
   Tensor(Tensor &&other) = default;
   Tensor &operator=(Tensor &&other) = default;
 
+  // todo: deep-copy if shared, otherwise shallow
+  // Tensor &operator=(TyElem const &val){}
+
   TyElem &index(std::span<const std::size_t> idx);
   TyElem const &index(std::span<const std::size_t> idx) const;
 
@@ -34,6 +38,8 @@ public:
   std::size_t volume_logical() const;
   std::size_t volume_physical() const;
 
+  // shallow copy
+  //
   // take a possibly subview with:
   // (start, end, step)
   // where the interval is half open interval `[start, end)`
@@ -41,6 +47,9 @@ public:
   // currently supports step > 0
   Tensor
   view(std::vector<std::tuple<Start, End, Step>> const &view_range) const;
+
+  // shallow copy
+  Tensor view() const;
 
   // convert relative linear logical index to linear offset of backing data
   static std::vector<std::size_t>
@@ -59,7 +68,7 @@ public:
   std::vector<std::size_t> const &stride() const { return stride_; }
   std::vector<std::size_t> const &shape() const { return shape_; }
 
-  // todo: expose this only for debugging
+  // todo: remove this
   std::uint64_t use_count() const {
     return static_cast<std::uint64_t>(tensor_data_.use_count());
   }

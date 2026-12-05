@@ -144,6 +144,12 @@ Tensor<TyElem> Tensor<TyElem>::view(
                         std::move(layout.shape));
 }
 
+// take a view of the current tensor
+// using the open half interval, [start, end), and step
+template <class TyElem> Tensor<TyElem> Tensor<TyElem>::view() const {
+  return Tensor<TyElem>(tensor_data_, offset_, stride_, shape_);
+}
+
 template <class TyElem>
 std::vector<std::size_t>
 Tensor<TyElem>::linear_to_indexed(std::vector<std::size_t> const &shape,
