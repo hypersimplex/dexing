@@ -31,7 +31,7 @@ struct ViewLayout {
 // offset = offset_orig + inner_product(stride, view_range.start)
 // num_elem = ceil(range / stride)
 // stride_new = inner_product(stride, step)
-ViewLayout compute_view_layout(
+inline ViewLayout compute_view_layout(
     size_t src_offset, std::vector<size_t> const &src_stride,
     std::vector<size_t> const &src_shape,
     std::vector<std::tuple<Start, End, Step>> const &view_range) {
