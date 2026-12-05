@@ -1,7 +1,8 @@
-//! tensor and indexing capability
+//! array with indexing capability
 //! todo: Copy-on-Write support
 #pragma once
 
+#include <cassert>
 #include <concepts>
 #include <cstddef>
 #include <cstdint>
@@ -9,6 +10,8 @@
 #include <span>
 #include <tuple>
 #include <vector>
+
+namespace dexing {
 
 struct Start {
   std::size_t val;
@@ -80,25 +83,25 @@ inline ViewLayout compute_view_layout(
 
 template <class TyElem>
   requires std::default_initializable<TyElem>
-struct TensorData {
+struct ArrayData {
   std::vector<TyElem> data;
 };
 
 template <class TyElem>
   requires std::default_initializable<TyElem>
-class Tensor {
+class Array {
 public:
-  Tensor(std::vector<std::size_t> dims, TyElem const &val);
+  Array(std::vector<std::size_t> dims, TyElem const &val);
 
   // deep copy on relevant data from original backing data
-  Tensor(Tensor const &other);
-  Tensor &operator=(Tensor const &other);
+  Array(Array const &other);
+  Array &operator=(Array const &other);
 
-  Tensor(Tensor &&other) = default;
-  Tensor &operator=(Tensor &&other) = default;
+  Array(Array &&other) = default;
+  Array &operator=(Array &&other) = default;
 
   // todo: deep-copy if shared, otherwise shallow
-  // Tensor &operator=(TyElem const &val){}
+  // Array &operator=(TyElem const &val){}
 
   TyElem &index(std::span<const std::size_t> idx);
   TyElem const &index(std::span<const std::size_t> idx) const;
@@ -116,11 +119,10 @@ public:
   // where the interval is half open interval `[start, end)`
   //
   // currently supports step > 0
-  Tensor
-  view(std::vector<std::tuple<Start, End, Step>> const &view_range) const;
+  Array view(std::vector<std::tuple<Start, End, Step>> const &view_range) const;
 
   // shallow copy
-  Tensor view() const;
+  Array view() const;
 
   // convert relative linear logical index to linear offset of backing data
   static std::vector<std::size_t>
@@ -141,17 +143,19 @@ public:
 
   // todo: remove this
   std::uint64_t use_count() const {
-    return static_cast<std::uint64_t>(tensor_data.use_count());
+    return static_cast<std::uint64_t>(array_data.use_count());
   }
 
 private:
-  Tensor(std::shared_ptr<TensorData<TyElem>> data, std::size_t off,
-         std::vector<std::size_t> strides, std::vector<std::size_t> dims);
+  Array(std::shared_ptr<ArrayData<TyElem>> data, std::size_t off,
+        std::vector<std::size_t> strides, std::vector<std::size_t> dims);
 
-  std::shared_ptr<TensorData<TyElem>> tensor_data;
+  std::shared_ptr<ArrayData<TyElem>> array_data;
   std::size_t offset = 0;
   std::vector<std::size_t> stride;
   std::vector<std::size_t> shape;
 };
 
-#include "tensor.tpp"
+} // namespace dexing
+
+#include "array.tpp"
