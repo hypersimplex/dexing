@@ -136,10 +136,19 @@ public:
   std::size_t indexed_to_offset(std::span<const std::size_t> idx) const;
 
   // physical linear offset of the backing data
-  std::size_t get_offset() const { return offset; }
+  std::size_t get_offset() const {
+    assert(array_data != nullptr);
+    return offset;
+  }
 
-  std::vector<std::size_t> const &get_stride() const { return stride; }
-  std::vector<std::size_t> const &get_shape() const { return shape; }
+  std::vector<std::size_t> const &get_stride() const {
+    assert(array_data != nullptr);
+    return stride;
+  }
+  std::vector<std::size_t> const &get_shape() const {
+    assert(array_data != nullptr);
+    return shape;
+  }
 
   // todo: remove this
   std::uint64_t use_count() const {

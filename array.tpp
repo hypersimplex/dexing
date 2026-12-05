@@ -50,6 +50,7 @@ Array<TyElem>::Array(std::vector<std::size_t> dims, TyElem const &val) {
 template <class TyElem>
   requires std::default_initializable<TyElem>
 Array<TyElem>::Array(Array const &other) {
+  assert(other.array_data != nullptr);
   offset = 0;
 
   shape = other.shape;
@@ -86,6 +87,7 @@ Array<TyElem>::Array(Array const &other) {
 template <class TyElem>
   requires std::default_initializable<TyElem>
 Array<TyElem> &Array<TyElem>::operator=(Array const &other) {
+  assert(other.array_data != nullptr);
   *this = Array(other);
   return *this;
 }
@@ -101,30 +103,35 @@ Array<TyElem>::Array(std::shared_ptr<ArrayData<TyElem>> data, std::size_t off,
 template <class TyElem>
   requires std::default_initializable<TyElem>
 TyElem &Array<TyElem>::index(std::span<const std::size_t> idx) {
+  assert(array_data != nullptr);
   return array_data->data[indexed_to_offset(idx)];
 }
 
 template <class TyElem>
   requires std::default_initializable<TyElem>
 TyElem const &Array<TyElem>::index(std::span<const std::size_t> idx) const {
+  assert(array_data != nullptr);
   return array_data->data[indexed_to_offset(idx)];
 }
 
 template <class TyElem>
   requires std::default_initializable<TyElem>
 TyElem &Array<TyElem>::index_linear(std::size_t idx) {
+  assert(array_data != nullptr);
   return array_data->data[linear_to_offset(idx)];
 }
 
 template <class TyElem>
   requires std::default_initializable<TyElem>
 TyElem const &Array<TyElem>::index_linear(std::size_t idx) const {
+  assert(array_data != nullptr);
   return array_data->data[linear_to_offset(idx)];
 }
 
 template <class TyElem>
   requires std::default_initializable<TyElem>
 std::size_t Array<TyElem>::volume_logical() const {
+  assert(array_data != nullptr);
   std::size_t vol = 1;
   for (std::size_t dim : shape) {
     vol *= dim;
@@ -135,6 +142,7 @@ std::size_t Array<TyElem>::volume_logical() const {
 template <class TyElem>
   requires std::default_initializable<TyElem>
 std::size_t Array<TyElem>::volume_physical() const {
+  assert(array_data != nullptr);
   std::size_t vol = 1;
   for (std::int64_t i = static_cast<std::int64_t>(stride.size()) - 1; i >= 0;
        --i) {
@@ -156,6 +164,7 @@ template <class TyElem>
   requires std::default_initializable<TyElem>
 Array<TyElem> Array<TyElem>::view(
     std::vector<std::tuple<Start, End, Step>> const &view_range) const {
+  assert(array_data != nullptr);
   ViewLayout layout = compute_view_layout(offset, stride, shape, view_range);
   return Array<TyElem>(array_data, layout.offset, std::move(layout.stride),
                        std::move(layout.shape));
@@ -166,6 +175,7 @@ Array<TyElem> Array<TyElem>::view(
 template <class TyElem>
   requires std::default_initializable<TyElem>
 Array<TyElem> Array<TyElem>::view() const {
+  assert(array_data != nullptr);
   return Array<TyElem>(array_data, offset, stride, shape);
 }
 
@@ -189,6 +199,7 @@ Array<TyElem>::linear_to_indexed(std::vector<std::size_t> const &dims,
 template <class TyElem>
   requires std::default_initializable<TyElem>
 std::size_t Array<TyElem>::linear_to_offset(std::size_t idx) const {
+  assert(array_data != nullptr);
 
   // algo:
   // - convert relative linear index to coordinate indices
@@ -212,6 +223,7 @@ template <class TyElem>
   requires std::default_initializable<TyElem>
 std::size_t
 Array<TyElem>::indexed_to_offset(std::span<const std::size_t> idx) const {
+  assert(array_data != nullptr);
   // algo:
   // - inner product of strides and indices
   // - add existing offset
